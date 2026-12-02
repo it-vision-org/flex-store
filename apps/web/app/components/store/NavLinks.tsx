@@ -3,15 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Home, Store, Info, Mail } from "lucide-react";
+import { Home, Info, Mail } from "lucide-react";
 import { subdomainHref } from "@/lib/subdomain";
 
 export function NavLinks({ vertical = false, host = "" }: { vertical?: boolean; host?: string }) {
   const pathname = usePathname();
   const t = useTranslations("Nav");
   // The shop subdomain's root ("/") is rewritten to /shop server-side, so the
-  // browser-visible pathname stays "/" there — pathname alone can't tell Home
-  // and Shop apart on that host, hence the explicit onShop checks below.
+  // browser-visible pathname stays "/" there — Home must not light up on that host.
   const onShop = host.startsWith("shop.");
 
   const LINKS = [
@@ -21,13 +20,6 @@ export function NavLinks({ vertical = false, host = "" }: { vertical?: boolean; 
       label: t("Home"),
       icon: Home,
       active: !onShop && pathname === "/",
-    },
-    {
-      key: "shop",
-      href: subdomainHref("/", "shop", host),
-      label: t("Shop"),
-      icon: Store,
-      active: pathname.startsWith("/shop") || (onShop && pathname === "/"),
     },
     {
       key: "about",
